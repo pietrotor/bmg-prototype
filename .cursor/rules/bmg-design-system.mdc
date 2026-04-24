@@ -1,0 +1,38 @@
+---
+description: BMG brand colors, typography, and design tokens
+alwaysApply: true
+---
+
+# BMG Design System
+
+## Color Palette (exact values)
+
+| Token | Hex | Usage |
+|-------|-----|-------|
+| `--bmg-red` / `--primary` | `#C8102E` | Primary CTA, links, price highlights |
+| `--bmg-dark` / `--secondary` | `#1A1A1A` | Navbar bg, headings, footer |
+| `--bmg-gold` / `--accent` | `#D4AF37` | Badges, hover borders, luxury accents |
+| `--bmg-offwhite` / `--background` | `#FAFAFA` | Page background (never pure white) |
+| `--bmg-body` / `--foreground` | `#4A4A4A` | Body text |
+| `--bmg-muted` | `#9A9A9A` | Secondary/muted text |
+| `--bmg-success` | `#22C55E` | "Disponible", "NUEVO" badge |
+| `--bmg-warning` | `#F59E0B` | "PRECIO REDUCIDO" badge |
+
+## Typography
+
+- **Headings**: `font-serif` → DM Serif Display (elegant serif, NOT Inter/system default)
+- **Body/UI**: `font-sans` → DM Sans (clean geometric sans)
+- **Prices/numbers**: `font-mono` → JetBrains Mono (data-dashboard feel for monetary values)
+- Hero headlines: 56-64px, tracking tight (-0.02em)
+
+Fonts loaded via `next/font/google` in `app/layout.tsx` with CSS variables `--font-dm-sans`, `--font-dm-serif`, `--font-jetbrains`.
+
+## Design Rules
+
+- Navbar: sticky, dark `#1A1A1A` bg with white text. NOT a white navbar.
+- Cards: `box-shadow: 0 1px 3px rgba(0,0,0,0.08)`, 0px border-radius on top (image bleeds), 8px bottom.
+- Gold `#D4AF37` 1px border-bottom on card hover (not generic blue).
+- Price tags: white text on dark pill over image at bottom-left with backdrop blur.
+- Section padding: 80-120px for generous whitespace.
+- Hover: `scale(1.02)` with 250-300ms ease transitions, subtle `translateY(-1px)` on buttons.
+- Use Lucide React icons throughout.

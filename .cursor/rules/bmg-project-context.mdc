@@ -1,0 +1,40 @@
+---
+description: Business context and domain knowledge for the BMG adjudicated properties platform
+alwaysApply: true
+---
+
+# BMG — Bienes Adjudicados y Servicios
+
+## Business Context
+
+BMG Group is a Bolivian company with 13+ years managing and selling **bank-foreclosed properties (bienes adjudicados)** on behalf of financial institutions. They operate across all 9 departments of Bolivia with executive agents in each region.
+
+## Key Domain Terms
+
+- **Bienes adjudicados**: Bank-foreclosed/repossessed properties sold below market price
+- **Departamento** (geographic): One of Bolivia's 9 regions (Santa Cruz, La Paz, Cochabamba, Tarija, Chuquisaca, Oruro, Potosí, Beni, Pando)
+- **Departamento** (property type): Apartment/condo unit
+- **Ejecutivo BMG**: Regional sales agent assigned to a department
+- **T.C. Paralelo**: Parallel exchange rate (USD/BOB reference)
+
+## Partner Banks
+
+BNB, BISA, BCP, Banco Unión, and others.
+
+## Property Types
+
+Casa, Departamento, Terreno, Local Comercial, Oficina, Edificio.
+
+## Project Nature
+
+This is a **visual prototype** (no backend). All data is hardcoded in `lib/data.ts`. The goal is to position BMG as the #1 digital platform for adjudicated properties in Bolivia, replacing their outdated OpenCart-based site.
+
+## Routes
+
+- `/` — Landing/home page (hero, search, featured properties, Bolivia map, categories, how-it-works, agents, CTA)
+- `/propiedades` — Property listing with filters + interactive map (split view)
+- `/propiedades/[id]` — Property detail page (gallery, specs, financing calculator, agent contact)
+
+## Language
+
+All user-facing text is in **Spanish (Bolivia)**. Use professional real estate language, never informal/WhatsApp style.

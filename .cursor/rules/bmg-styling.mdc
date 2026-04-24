@@ -1,0 +1,32 @@
+---
+description: Tailwind v4 and CSS conventions for BMG prototype
+globs: "**/*.css"
+alwaysApply: false
+---
+
+# BMG Styling Conventions
+
+## Tailwind CSS v4
+
+This project uses **Tailwind v4** with CSS-first configuration. There is NO `tailwind.config.ts` file.
+
+- Theme defined via `@theme inline` in `app/globals.css`
+- Custom fonts: `--font-sans`, `--font-serif`, `--font-mono`
+- Colors mapped through CSS variables (`:root` block) → `@theme inline` → Tailwind utilities
+
+## Key CSS Variables
+
+Brand tokens are in `:root` of `app/globals.css`:
+- `--bmg-red`, `--bmg-dark`, `--bmg-gold`, `--bmg-offwhite`, `--bmg-body`, `--bmg-muted`
+- shadcn tokens: `--primary`, `--secondary`, `--accent`, `--background`, `--foreground`, etc.
+
+## Usage
+
+- Use Tailwind utilities with the mapped color names: `bg-primary`, `text-accent`, `bg-secondary`, etc.
+- For BMG-specific values, use arbitrary values: `bg-[var(--bmg-gold)]` or `text-[#D4AF37]`
+- Animation utilities from `tw-animate-css` are available
+- `styles/globals.css` is a leftover file — the active stylesheet is `app/globals.css`
+
+## PostCSS
+
+Only plugin: `@tailwindcss/postcss` (configured in `postcss.config.mjs`)

@@ -1,0 +1,49 @@
+---
+description: Component structure, animation patterns, and UI conventions for BMG
+globs: "**/*.tsx"
+alwaysApply: false
+---
+
+# BMG Component Patterns
+
+## Tech Stack
+
+- **Next.js 16** (App Router), **React 19**, **TypeScript**
+- **Tailwind CSS v4** (CSS-first config in `app/globals.css`, no `tailwind.config.*`)
+- **shadcn/ui** (new-york style) on Radix primitives — components in `components/ui/`
+- **Framer Motion** for all animations
+- **pnpm** as package manager
+- Utility merge: `cn()` from `lib/utils.ts` (clsx + tailwind-merge)
+
+## File Conventions
+
+- Pages use `'use client'` (this is a client-heavy visual prototype)
+- Feature components: `components/` (e.g., `navigation.tsx`, `property-card.tsx`, `bolivia-map.tsx`)
+- UI primitives: `components/ui/` (shadcn-generated, avoid editing directly)
+- Data/types: `lib/data.ts` (hardcoded `Property[]` with all sample properties)
+- Path alias: `@/` maps to project root
+
+## Animation Patterns (Framer Motion)
+
+- Page load: hero content fades in from bottom, 0.6s stagger
+- Scroll sections: `fadeInUp` (translateY 20px→0, opacity 0→1) via IntersectionObserver, threshold 0.1
+- Card hover: scale(1.02), shadow increase, 250ms ease-out
+- Counter numbers: count up from 0 over 2s with easing, triggered on scroll
+- Filter pills: spring-like scale in, slide-out on remove
+- Carousel: smooth horizontal scroll with momentum, card snapping (Embla)
+
+## Property Card Structure
+
+```
+[Image (16:10)] ← badge top-right (NUEVO/PRECIO REDUCIDO/OPORTUNIDAD)
+                 ← bank tag top-left (BNB/BISA)
+                 ← price bottom-left (monospace, dark blur backdrop)
+[Title] (1 line, truncated)
+[Specs row] icons: m² | Dorm. | Baños | Parqueo
+[Location] pin icon + city
+[Time] "Publicado hace X"
+```
+
+## Data Model
+
+Import properties from `lib/data.ts`. The `Property` interface has: id, title, price, location, department, area, bedrooms?, bathrooms?, parking?, type, bank, badge?, image, postedAgo, description?, features?, services?.

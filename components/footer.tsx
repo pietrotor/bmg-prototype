@@ -1,5 +1,7 @@
 import Link from 'next/link'
-import { Facebook, Instagram, MessageCircle, MapPin, Phone, Mail } from 'lucide-react'
+import Image from 'next/image'
+import { Facebook, Instagram, MapPin, Phone, Mail } from 'lucide-react'
+import { WhatsAppIcon } from '@/components/whatsapp-icon'
 
 export function Footer() {
   const quickLinks = [
@@ -21,11 +23,14 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Logo & About */}
           <div>
-            <Link href="/" className="flex items-center gap-2 mb-4">
-              <span className="text-2xl font-bold">BMG</span>
-              <span className="text-xs text-white/70 leading-tight">
-                Activos y Bienes<br />Adjudicados
-              </span>
+            <Link href="/" className="inline-block mb-4">
+              <Image
+                src="/bmg-logo-bienes.png"
+                alt="BMG — Activos y Bienes Adjudicados"
+                width={180}
+                height={126}
+                className="h-14 w-auto brightness-110"
+              />
             </Link>
             <p className="text-white/60 text-sm leading-relaxed mb-6">
               Con más de 13 años de experiencia en el sector bancario boliviano, 
@@ -52,7 +57,7 @@ export function Footer() {
                 className="w-10 h-10 rounded-full bg-white/10 hover:bg-[#25D366] flex items-center justify-center transition-colors"
                 aria-label="WhatsApp"
               >
-                <MessageCircle size={18} />
+                <WhatsAppIcon size={18} />
               </a>
             </div>
           </div>

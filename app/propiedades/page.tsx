@@ -6,12 +6,13 @@ import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   X, ChevronDown, ChevronRight, Grid3X3, List, Map, 
-  SlidersHorizontal, MapPin, Home
+  SlidersHorizontal, MapPin, Home, Search, ArrowRight
 } from 'lucide-react'
 import { Navigation } from '@/components/navigation'
 import { Footer } from '@/components/footer'
 import { PropertyCard } from '@/components/property-card'
-import { properties, departments, propertyTypes, banks } from '@/lib/data'
+import { PropertyFilters, MobileFilterSheet } from '@/components/property-filters'
+import { properties } from '@/lib/data'
 
 function PropertiesContent() {
   const searchParams = useSearchParams()
@@ -126,18 +127,6 @@ function PropertiesContent() {
     setBathrooms(null)
   }
 
-  const toggleArrayFilter = (
-    array: string[],
-    setArray: React.Dispatch<React.SetStateAction<string[]>>,
-    value: string
-  ) => {
-    if (array.includes(value)) {
-      setArray(array.filter(v => v !== value))
-    } else {
-      setArray([...array, value])
-    }
-  }
-
   return (
     <main className="min-h-screen bg-[#FAFAFA]">
       <Navigation />
@@ -145,89 +134,102 @@ function PropertiesContent() {
       {/* Spacer for fixed nav */}
       <div className="h-16 lg:h-20" />
 
-      {/* Sticky Filter Bar */}
-      <div className="sticky top-16 lg:top-20 z-40 bg-white border-b border-[#E5E5E5] shadow-sm">
+      {/* Sticky Toolbar */}
+      <div className="sticky top-16 lg:top-20 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between py-3 gap-4">
-            {/* Breadcrumb */}
-            <nav className="hidden sm:flex items-center gap-2 text-sm text-[#9A9A9A]">
-              <Link href="/" className="hover:text-[#C8102E] transition-colors">Inicio</Link>
-              <ChevronRight size={14} />
-              <span className="text-[#1A1A1A]">Propiedades</span>
-              {selectedDepartments.length === 1 && (
-                <>
-                  <ChevronRight size={14} />
-                  <span className="text-[#1A1A1A]">{selectedDepartments[0]}</span>
-                </>
-              )}
-            </nav>
+          <div className="flex items-center justify-between h-14 gap-3">
+            {/* Left: Breadcrumb + Mobile filter toggle */}
+            <div className="flex items-center gap-3 min-w-0">
+              <nav className="hidden sm:flex items-center gap-1.5 text-[13px] text-[#9A9A9A] flex-shrink-0">
+                <Link href="/" className="hover:text-[#C8102E] transition-colors">Inicio</Link>
+                <ChevronRight size={12} />
+                <span className="text-[#1A1A1A] font-medium">Propiedades</span>
+                {selectedDepartments.length === 1 && (
+                  <>
+                    <ChevronRight size={12} />
+                    <span className="text-[#1A1A1A] font-medium">{selectedDepartments[0]}</span>
+                  </>
+                )}
+              </nav>
 
-            {/* Filter Toggle for Mobile */}
-            <button
-              onClick={() => setShowFilters(!showFilters)}
-              className="flex sm:hidden items-center gap-2 text-[#1A1A1A] font-medium"
-            >
-              <SlidersHorizontal size={18} />
-              Filtros
-            </button>
+              {/* Mobile filter toggle */}
+              <button
+                onClick={() => setShowFilters(!showFilters)}
+                className="relative flex lg:hidden items-center gap-2 px-3 py-1.5 bg-[#FAFAFA] rounded-lg border border-[#E5E5E5] text-sm font-medium text-[#1A1A1A]"
+              >
+                <SlidersHorizontal size={15} />
+                Filtros
+                {activeFilters.length > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-[#C8102E] text-white text-[10px] font-bold px-1">
+                    {activeFilters.length}
+                  </span>
+                )}
+              </button>
 
-            {/* Active Filters */}
-            <div className="hidden sm:flex items-center gap-2 flex-1 overflow-x-auto mx-4">
-              <AnimatePresence>
-                {activeFilters.map(filter => (
-                  <motion.button
-                    key={`${filter.type}-${filter.value}`}
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                    onClick={() => removeFilter(filter.type, filter.value)}
-                    className="flex items-center gap-1.5 bg-[#FAFAFA] border border-[#E5E5E5] px-3 py-1.5 text-sm text-[#4A4A4A] hover:border-[#C8102E] hover:text-[#C8102E] transition-colors whitespace-nowrap"
+              {/* Active filter pills */}
+              <div className="hidden sm:flex items-center gap-1.5 overflow-x-auto min-w-0 ml-2">
+                <AnimatePresence>
+                  {activeFilters.map(filter => (
+                    <motion.button
+                      key={`${filter.type}-${filter.value}`}
+                      initial={{ opacity: 0, scale: 0.85 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.85 }}
+                      transition={{ duration: 0.15 }}
+                      onClick={() => removeFilter(filter.type, filter.value)}
+                      className="flex items-center gap-1 bg-[#C8102E]/[0.07] text-[#C8102E] px-2.5 py-1 rounded-full text-xs font-medium hover:bg-[#C8102E]/15 transition-colors whitespace-nowrap"
+                    >
+                      {filter.value}
+                      <X size={12} strokeWidth={2.5} />
+                    </motion.button>
+                  ))}
+                </AnimatePresence>
+                {activeFilters.length > 0 && (
+                  <button
+                    onClick={clearAllFilters}
+                    className="text-[11px] text-[#9A9A9A] hover:text-[#C8102E] transition-colors whitespace-nowrap ml-1"
                   >
-                    {filter.value}
-                    <X size={14} />
-                  </motion.button>
-                ))}
-              </AnimatePresence>
+                    Limpiar
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* Sort & View Controls */}
-            <div className="flex items-center gap-3">
+            {/* Right: Sort + View controls */}
+            <div className="flex items-center gap-2 flex-shrink-0">
               <div className="relative">
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="appearance-none bg-transparent border border-[#E5E5E5] px-3 py-1.5 pr-8 text-sm text-[#4A4A4A] cursor-pointer focus:outline-none focus:border-[#C8102E]"
+                  className="appearance-none bg-[#FAFAFA] border border-[#E5E5E5] rounded-lg px-3 py-1.5 pr-7 text-[13px] text-[#4A4A4A] cursor-pointer focus:outline-none focus:border-[#C8102E] transition-colors"
                 >
                   <option value="recent">Más recientes</option>
-                  <option value="price-asc">Precio: menor a mayor</option>
-                  <option value="price-desc">Precio: mayor a menor</option>
+                  <option value="price-asc">Menor precio</option>
+                  <option value="price-desc">Mayor precio</option>
                   <option value="area">Mayor superficie</option>
                 </select>
-                <ChevronDown size={14} className="absolute right-2 top-1/2 -translate-y-1/2 text-[#9A9A9A] pointer-events-none" />
+                <ChevronDown size={12} className="absolute right-2 top-1/2 -translate-y-1/2 text-[#9A9A9A] pointer-events-none" />
               </div>
 
-              <div className="hidden sm:flex border border-[#E5E5E5]">
-                <button
-                  onClick={() => setViewMode('grid')}
-                  className={`p-2 ${viewMode === 'grid' ? 'bg-[#1A1A1A] text-white' : 'text-[#9A9A9A] hover:text-[#1A1A1A]'}`}
-                  aria-label="Vista de cuadrícula"
-                >
-                  <Grid3X3 size={18} />
-                </button>
-                <button
-                  onClick={() => setViewMode('list')}
-                  className={`p-2 ${viewMode === 'list' ? 'bg-[#1A1A1A] text-white' : 'text-[#9A9A9A] hover:text-[#1A1A1A]'}`}
-                  aria-label="Vista de lista"
-                >
-                  <List size={18} />
-                </button>
-                <button
-                  onClick={() => setViewMode('map')}
-                  className={`p-2 ${viewMode === 'map' ? 'bg-[#1A1A1A] text-white' : 'text-[#9A9A9A] hover:text-[#1A1A1A]'}`}
-                  aria-label="Vista de mapa"
-                >
-                  <Map size={18} />
-                </button>
+              <div className="hidden sm:flex rounded-lg border border-[#E5E5E5] overflow-hidden">
+                {([
+                  { mode: 'grid' as const, icon: Grid3X3, label: 'Cuadrícula' },
+                  { mode: 'list' as const, icon: List, label: 'Lista' },
+                  { mode: 'map' as const, icon: Map, label: 'Mapa' },
+                ] as const).map(({ mode, icon: Icon, label }) => (
+                  <button
+                    key={mode}
+                    onClick={() => setViewMode(mode)}
+                    className={`p-1.5 transition-colors ${
+                      viewMode === mode
+                        ? 'bg-[#1A1A1A] text-white'
+                        : 'text-[#9A9A9A] hover:text-[#4A4A4A] hover:bg-[#FAFAFA]'
+                    }`}
+                    aria-label={label}
+                  >
+                    <Icon size={16} />
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -238,142 +240,25 @@ function PropertiesContent() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex gap-8">
           {/* Filters Sidebar - Desktop */}
-          <aside className="hidden lg:block w-72 flex-shrink-0">
-            <div className="sticky top-36 bg-white border border-[#E5E5E5] p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="font-semibold text-[#1A1A1A]">Filtros</h2>
-                {activeFilters.length > 0 && (
-                  <button
-                    onClick={clearAllFilters}
-                    className="text-[#C8102E] text-sm hover:underline"
-                  >
-                    Limpiar todo
-                  </button>
-                )}
-              </div>
-
-              {/* Department Filter */}
-              <div className="mb-6">
-                <h3 className="font-medium text-[#1A1A1A] mb-3">Departamento</h3>
-                <div className="space-y-2 max-h-48 overflow-y-auto">
-                  {departments.map(dept => (
-                    <label key={dept.name} className="flex items-center gap-2 cursor-pointer group">
-                      <input
-                        type="checkbox"
-                        checked={selectedDepartments.includes(dept.name)}
-                        onChange={() => toggleArrayFilter(selectedDepartments, setSelectedDepartments, dept.name)}
-                        className="w-4 h-4 accent-[#C8102E]"
-                      />
-                      <span className="text-sm text-[#4A4A4A] group-hover:text-[#1A1A1A]">
-                        {dept.name}
-                      </span>
-                      <span className="text-xs text-[#9A9A9A] ml-auto">({dept.count})</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              {/* Type Filter */}
-              <div className="mb-6">
-                <h3 className="font-medium text-[#1A1A1A] mb-3">Tipo de Inmueble</h3>
-                <div className="space-y-2">
-                  {propertyTypes.map(type => (
-                    <label key={type.name} className="flex items-center gap-2 cursor-pointer group">
-                      <input
-                        type="checkbox"
-                        checked={selectedTypes.includes(type.name)}
-                        onChange={() => toggleArrayFilter(selectedTypes, setSelectedTypes, type.name)}
-                        className="w-4 h-4 accent-[#C8102E]"
-                      />
-                      <span className="text-sm text-[#4A4A4A] group-hover:text-[#1A1A1A]">
-                        {type.name}
-                      </span>
-                      <span className="text-xs text-[#9A9A9A] ml-auto">({type.count})</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              {/* Price Range */}
-              <div className="mb-6">
-                <h3 className="font-medium text-[#1A1A1A] mb-3">Rango de Precio (USD)</h3>
-                <div className="flex gap-2">
-                  <input
-                    type="number"
-                    placeholder="Mín"
-                    value={priceRange.min}
-                    onChange={(e) => setPriceRange(prev => ({ ...prev, min: e.target.value }))}
-                    className="w-full border border-[#E5E5E5] px-3 py-2 text-sm focus:outline-none focus:border-[#C8102E]"
-                  />
-                  <input
-                    type="number"
-                    placeholder="Máx"
-                    value={priceRange.max}
-                    onChange={(e) => setPriceRange(prev => ({ ...prev, max: e.target.value }))}
-                    className="w-full border border-[#E5E5E5] px-3 py-2 text-sm focus:outline-none focus:border-[#C8102E]"
-                  />
-                </div>
-              </div>
-
-              {/* Bedrooms */}
-              <div className="mb-6">
-                <h3 className="font-medium text-[#1A1A1A] mb-3">Dormitorios</h3>
-                <div className="flex gap-2">
-                  {[1, 2, 3, 4, 5].map(num => (
-                    <button
-                      key={num}
-                      onClick={() => setBedrooms(bedrooms === num ? null : num)}
-                      className={`flex-1 py-2 text-sm border transition-colors ${
-                        bedrooms === num
-                          ? 'bg-[#C8102E] text-white border-[#C8102E]'
-                          : 'border-[#E5E5E5] text-[#4A4A4A] hover:border-[#C8102E]'
-                      }`}
-                    >
-                      {num}{num === 5 ? '+' : ''}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Bathrooms */}
-              <div className="mb-6">
-                <h3 className="font-medium text-[#1A1A1A] mb-3">Baños</h3>
-                <div className="flex gap-2">
-                  {[1, 2, 3, 4].map(num => (
-                    <button
-                      key={num}
-                      onClick={() => setBathrooms(bathrooms === num ? null : num)}
-                      className={`flex-1 py-2 text-sm border transition-colors ${
-                        bathrooms === num
-                          ? 'bg-[#C8102E] text-white border-[#C8102E]'
-                          : 'border-[#E5E5E5] text-[#4A4A4A] hover:border-[#C8102E]'
-                      }`}
-                    >
-                      {num}{num === 4 ? '+' : ''}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Bank Filter */}
-              <div>
-                <h3 className="font-medium text-[#1A1A1A] mb-3">Banco de Origen</h3>
-                <div className="space-y-2">
-                  {banks.map(bank => (
-                    <label key={bank} className="flex items-center gap-2 cursor-pointer group">
-                      <input
-                        type="checkbox"
-                        checked={selectedBanks.includes(bank)}
-                        onChange={() => toggleArrayFilter(selectedBanks, setSelectedBanks, bank)}
-                        className="w-4 h-4 accent-[#C8102E]"
-                      />
-                      <span className="text-sm text-[#4A4A4A] group-hover:text-[#1A1A1A]">
-                        {bank}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </div>
+          <aside className="hidden lg:block w-[280px] flex-shrink-0">
+            <div className="sticky top-36 max-h-[calc(100vh-10rem)] overflow-y-auto overscroll-contain scrollbar-thin">
+              <PropertyFilters
+                selectedDepartments={selectedDepartments}
+                setSelectedDepartments={setSelectedDepartments}
+                selectedTypes={selectedTypes}
+                setSelectedTypes={setSelectedTypes}
+                selectedBanks={selectedBanks}
+                setSelectedBanks={setSelectedBanks}
+                priceRange={priceRange}
+                setPriceRange={setPriceRange}
+                bedrooms={bedrooms}
+                setBedrooms={setBedrooms}
+                bathrooms={bathrooms}
+                setBathrooms={setBathrooms}
+                resultCount={filteredProperties.length}
+                totalCount={properties.length}
+                onClearAll={clearAllFilters}
+              />
             </div>
           </aside>
 
@@ -442,33 +327,44 @@ function PropertiesContent() {
             ) : (
               /* Grid/List View */
               <>
-                <p className="text-sm text-[#9A9A9A] mb-6">
-                  Mostrando {filteredProperties.length} de {properties.length} propiedades
-                </p>
+                {/* Results Header */}
+                <div className="flex items-center justify-between mb-5">
+                  <div>
+                    <p className="text-sm text-[#4A4A4A]">
+                      <span className="font-mono font-semibold text-[#1A1A1A]">{filteredProperties.length}</span>
+                      <span className="text-[#9A9A9A]"> de {properties.length} propiedades</span>
+                    </p>
+                  </div>
+                  {activeFilters.length > 0 && (
+                    <p className="text-xs text-[#9A9A9A]">
+                      {activeFilters.length} filtro{activeFilters.length !== 1 ? 's' : ''} activo{activeFilters.length !== 1 ? 's' : ''}
+                    </p>
+                  )}
+                </div>
                 
                 {filteredProperties.length === 0 ? (
-                  <div className="text-center py-16">
-                    <div className="w-20 h-20 bg-[#FAFAFA] rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Home size={32} className="text-[#9A9A9A]" />
+                  <div className="text-center py-20">
+                    <div className="w-24 h-24 bg-[#C8102E]/[0.06] rounded-2xl flex items-center justify-center mx-auto mb-5 rotate-3">
+                      <Search size={36} className="text-[#C8102E]/40 -rotate-3" />
                     </div>
                     <h3 className="font-serif text-2xl text-[#1A1A1A] mb-2">
-                      No se encontraron propiedades
+                      Sin resultados
                     </h3>
-                    <p className="text-[#9A9A9A] mb-6">
-                      Intenta ajustar los filtros para ver más resultados
+                    <p className="text-[#9A9A9A] text-sm max-w-xs mx-auto mb-6">
+                      No encontramos propiedades con los filtros seleccionados. Prueba ajustar tus criterios de búsqueda.
                     </p>
                     <button
                       onClick={clearAllFilters}
-                      className="text-[#C8102E] font-medium hover:underline"
+                      className="inline-flex items-center gap-2 bg-[#C8102E] text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-[#A00D24] transition-colors"
                     >
-                      Limpiar todos los filtros
+                      Limpiar filtros
                     </button>
                   </div>
                 ) : (
                   <div className={
                     viewMode === 'list'
-                      ? 'space-y-4'
-                      : 'grid grid-cols-1 sm:grid-cols-2 gap-6'
+                      ? 'space-y-3'
+                      : 'grid grid-cols-1 sm:grid-cols-2 gap-5'
                   }>
                     {filteredProperties.map((property, index) => (
                       <PropertyCard
@@ -483,14 +379,26 @@ function PropertiesContent() {
 
                 {/* Pagination */}
                 {filteredProperties.length > 0 && (
-                  <div className="flex items-center justify-center gap-2 mt-12">
-                    <button className="px-4 py-2 bg-[#C8102E] text-white font-medium">1</button>
-                    <button className="px-4 py-2 border border-[#E5E5E5] text-[#4A4A4A] hover:border-[#C8102E]">2</button>
-                    <button className="px-4 py-2 border border-[#E5E5E5] text-[#4A4A4A] hover:border-[#C8102E]">3</button>
-                    <span className="px-2 text-[#9A9A9A]">...</span>
-                    <button className="px-4 py-2 border border-[#E5E5E5] text-[#4A4A4A] hover:border-[#C8102E]">10</button>
-                    <button className="px-4 py-2 border border-[#E5E5E5] text-[#4A4A4A] hover:border-[#C8102E] flex items-center gap-1">
-                      Siguiente <ChevronRight size={16} />
+                  <div className="flex items-center justify-center gap-1.5 mt-12 pt-8 border-t border-[#F0F0F0]">
+                    {[1, 2, 3].map(num => (
+                      <button
+                        key={num}
+                        className={`w-9 h-9 rounded-lg text-sm font-medium transition-all duration-200 ${
+                          num === 1
+                            ? 'bg-[#1A1A1A] text-white shadow-sm'
+                            : 'text-[#4A4A4A] hover:bg-[#F0F0F0]'
+                        }`}
+                      >
+                        {num}
+                      </button>
+                    ))}
+                    <span className="w-9 h-9 flex items-center justify-center text-[#BEBEBE] text-sm">···</span>
+                    <button className="w-9 h-9 rounded-lg text-sm font-medium text-[#4A4A4A] hover:bg-[#F0F0F0] transition-colors">
+                      10
+                    </button>
+                    <button className="flex items-center gap-1.5 px-4 h-9 rounded-lg text-sm font-medium text-[#4A4A4A] hover:bg-[#F0F0F0] transition-colors ml-2">
+                      Siguiente
+                      <ArrowRight size={14} />
                     </button>
                   </div>
                 )}
@@ -501,83 +409,25 @@ function PropertiesContent() {
       </div>
 
       {/* Mobile Filter Sheet */}
-      <AnimatePresence>
-        {showFilters && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/50 z-50 lg:hidden"
-              onClick={() => setShowFilters(false)}
-            />
-            <motion.div
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="fixed bottom-0 left-0 right-0 bg-white z-50 lg:hidden max-h-[80vh] overflow-y-auto rounded-t-2xl"
-            >
-              <div className="sticky top-0 bg-white border-b border-[#E5E5E5] px-4 py-4 flex items-center justify-between">
-                <h2 className="font-semibold text-lg text-[#1A1A1A]">Filtros</h2>
-                <button onClick={() => setShowFilters(false)}>
-                  <X size={24} className="text-[#9A9A9A]" />
-                </button>
-              </div>
-              
-              <div className="p-4 space-y-6">
-                {/* Mobile Department Filter */}
-                <div>
-                  <h3 className="font-medium text-[#1A1A1A] mb-3">Departamento</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {departments.map(dept => (
-                      <button
-                        key={dept.name}
-                        onClick={() => toggleArrayFilter(selectedDepartments, setSelectedDepartments, dept.name)}
-                        className={`px-3 py-1.5 text-sm border transition-colors ${
-                          selectedDepartments.includes(dept.name)
-                            ? 'bg-[#C8102E] text-white border-[#C8102E]'
-                            : 'border-[#E5E5E5] text-[#4A4A4A]'
-                        }`}
-                      >
-                        {dept.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Mobile Type Filter */}
-                <div>
-                  <h3 className="font-medium text-[#1A1A1A] mb-3">Tipo</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {propertyTypes.map(type => (
-                      <button
-                        key={type.name}
-                        onClick={() => toggleArrayFilter(selectedTypes, setSelectedTypes, type.name)}
-                        className={`px-3 py-1.5 text-sm border transition-colors ${
-                          selectedTypes.includes(type.name)
-                            ? 'bg-[#C8102E] text-white border-[#C8102E]'
-                            : 'border-[#E5E5E5] text-[#4A4A4A]'
-                        }`}
-                      >
-                        {type.name}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Apply Button */}
-                <button
-                  onClick={() => setShowFilters(false)}
-                  className="w-full bg-[#C8102E] text-white py-3 font-medium"
-                >
-                  Aplicar Filtros ({filteredProperties.length} resultados)
-                </button>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      <MobileFilterSheet
+        isOpen={showFilters}
+        onClose={() => setShowFilters(false)}
+        selectedDepartments={selectedDepartments}
+        setSelectedDepartments={setSelectedDepartments}
+        selectedTypes={selectedTypes}
+        setSelectedTypes={setSelectedTypes}
+        selectedBanks={selectedBanks}
+        setSelectedBanks={setSelectedBanks}
+        priceRange={priceRange}
+        setPriceRange={setPriceRange}
+        bedrooms={bedrooms}
+        setBedrooms={setBedrooms}
+        bathrooms={bathrooms}
+        setBathrooms={setBathrooms}
+        resultCount={filteredProperties.length}
+        totalCount={properties.length}
+        onClearAll={clearAllFilters}
+      />
 
       <Footer />
     </main>
